@@ -54,8 +54,6 @@ export function WordGrid({ grid, searchWords, foundWords, onFound }: Props) {
   }, [selected, grid.letters, searchWords, foundWords, onFound]);
 
   const handleCellClick = (r: number, c: number) => {
-    if (foundCellSet.has(cellKey(r, c))) return;
-
     setSelected((prev) => {
       if (prev.length === 0) return [[r, c]];
 
@@ -67,10 +65,7 @@ export function WordGrid({ grid, searchWords, foundWords, onFound }: Props) {
       const start = prev[0];
       const line = lineCells(start, [r, c]);
       if (line && line.length >= 2 && line.length <= grid.size) {
-        const blocked = line.some(([rr, cc]) =>
-          foundCellSet.has(cellKey(rr, cc)),
-        );
-        if (!blocked) return line;
+        return line;
       }
 
       setInvalidPulse(true);
@@ -100,18 +95,21 @@ export function WordGrid({ grid, searchWords, foundWords, onFound }: Props) {
                 data-row={r}
                 data-col={c}
                 onClick={() => handleCellClick(r, c)}
-                disabled={isFound}
                 className={`
                   relative aspect-square rounded-md font-body font-semibold
                   transition-colors
                   ${
-                    isFound
-                      ? "bg-tertiary text-on-tertiary cursor-default"
-                      : isSelected
-                        ? invalidPulse
-                          ? "bg-error text-on-error"
-                          : "bg-primary text-on-primary"
-                        : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                    isFound && isSelected
+                      ? invalidPulse
+                        ? "bg-error text-on-error ring-2 ring-tertiary ring-offset-1 ring-offset-surface-container-lowest"
+                        : "bg-primary text-on-primary ring-2 ring-tertiary ring-offset-1 ring-offset-surface-container-lowest"
+                      : isFound
+                        ? "bg-tertiary text-on-tertiary"
+                        : isSelected
+                          ? invalidPulse
+                            ? "bg-error text-on-error"
+                            : "bg-primary text-on-primary"
+                          : "bg-surface-container text-on-surface hover:bg-surface-container-high"
                   }
                 `}
                 style={{ fontSize: "clamp(0.75rem, 1.4vw, 1.1rem)" }}
